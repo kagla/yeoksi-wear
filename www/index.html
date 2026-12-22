@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무늬없음</title>
+<meta name="description" content="무늬 없는 천으로 옷을 짓는 의류 브랜드, 무늬없음입니다. 색과 키, 품을 골라 옷의 크기를 볼 수 있습니다.">
+<meta name="theme-color" content="#2b4a7a">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+// 3D를 그릴 수 있고 데이터 절약을 켜지 않은 기기에서만 3D를 쓴다. 나머지는 사진을 보여준다.
+try { if (document.createElement('canvas').getContext('webgl2') && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('d3'); } catch (e) {}
+</script>
+</head>
+<body>
+<!-- 소식 가운데 상태가 "맨 위"인 글의 제목이 여기 나옵니다. -->
+<a class="notice" id="notice" href="#news" hidden></a>
+<div class="top">
+<header><div class="w"><a class="logo" href="#top">무늬없음</a><nav aria-label="주요 메뉴"><a href="#cost">옷과 가격</a><a href="#size">크기</a><a href="#news">소식</a><a href="#ask">문의</a></nav></div></header>
+<main id="top">
+
+<!-- 첫 화면: 옷 이름, 색, 크기 계산은 app.js 위쪽에서 고칩니다. -->
+<div class="stage">
+  <img src="shop.jpg" alt="쪽빛 천이 걸린 옷 가게. 가운데 마네킹이 쪽빛 코트를 입고 있다">
+  <canvas id="cv" role="img" aria-label="고른 옷과 색에 따라 천이 바뀌는 3D 옷 가게. 끌어서 둘러볼 수 있습니다"></canvas>
+  <div class="cloth" id="cloth">
+    <h1>무늬 대신<br>천을 고릅니다</h1>
+    <div id="dock" hidden>
+      <fieldset><legend>옷</legend><div class="opt" id="kind-of"></div></fieldset>
+      <fieldset><legend>색 <span id="hue"></span></legend><div class="opt dye" id="dye"></div></fieldset>
+      <div class="row"><label class="tall" for="tall">키 <output id="cm"></output><input type="range" id="tall" min="148" max="188" value="168"></label>
+      <fieldset><legend>품</legend><div class="opt" id="fit"></div></fieldset></div>
+      <p id="fits" aria-live="polite"></p>
+      <button class="b" id="book" type="button">이 옷으로 문의</button>
+    </div>
+  </div>
+</div>
+</main></div>
+
+<!-- 옷과 가격: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. 없을 때만 여기 적힌 것이 나옵니다. -->
+<section class="w price" id="cost"><h2>네 가지만 짓습니다</h2><p class="lead">해마다 새 옷을 내지 않습니다. 같은 본을 고쳐 가며 색과 천을 바꿉니다.</p><div class="cost" id="ct">
+  <article><h3>옷</h3><ul><li><b>셔츠</b><span class="d">면 100%, 한 번 빨아서 드립니다</span><span class="p">78,000원</span></li><li><b>바지</b><span class="d">면 98%, 폴리우레탄 2%</span><span class="p">98,000원</span></li><li><b>원피스</b><span class="d">리넨 55%, 면 45%</span><span class="p">128,000원</span></li><li><b>코트</b><span class="d">울 80%, 나일론 20%. 안감 있음</span><span class="p">298,000원</span></li></ul></article>
+  <article><h3>고치기</h3><ul><li><b>길이 줄이기</b><span class="d">무늬없음에서 산 옷은 한 번 그냥 해 드립니다</span><span class="p">12,000원부터</span></li><li><b>해진 곳 깁기</b><span class="d">같은 천을 덧댑니다</span><span class="p">8,000원부터</span></li><li><b>천 조각 받아 보기</b><span class="d">여섯 색을 우편으로 보냅니다</span><span class="p">무료</span></li></ul></article>
+</div></section>
+
+<!-- 크기 표: 숫자는 app.js 의 SIZE 에서 계산합니다. 실제로 잰 치수로 고치세요. -->
+<section class="size" id="size"><div class="w"><div><h2><span id="tname">코트</span> 크기</h2><p>옷을 평평하게 놓고 잰 길이입니다. 재는 곳에 따라 1cm쯤 다를 수 있습니다.</p><p class="how">가장 자주 입는 옷을 같은 방법으로 재서 견주면 제일 정확합니다.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="크기 표"><table><thead><tr><th scope="col">크기</th><th scope="col">어울리는 키</th><th scope="col" id="c1">어깨</th><th scope="col" id="c2">가슴 단면</th><th scope="col">총길이</th></tr></thead><tbody id="rows"><tr><th scope="row">1호</th><td>155cm까지</td><td>41</td><td>52</td><td>97</td></tr><tr><th scope="row">2호</th><td>156부터 162</td><td>42.5</td><td>54.5</td><td>101</td></tr><tr><th scope="row">3호</th><td>163부터 169</td><td>44</td><td>57</td><td>105</td></tr><tr><th scope="row">4호</th><td>170부터 177</td><td>45.5</td><td>59.5</td><td>109</td></tr><tr><th scope="row">5호</th><td>178cm부터</td><td>47</td><td>62</td><td>113</td></tr></tbody></table></div></div></section>
+
+<!-- 오래 입는 법 -->
+<section class="w keep" id="keep"><h2>무늬가 없으면<br>천이 먼저 보입니다</h2><dl>
+<div><dt>색이 빠지나요?</dt><dd>쪽과 먹은 처음 두세 번 물이 빠집니다. 밝은 옷과 따로, 뒤집어서 찬물에 빨아 주세요.</dd></div>
+<div><dt>줄어들지 않나요?</dt><dd>셔츠와 바지는 지은 뒤에 한 번 빨아서 드립니다. 건조기에 넣으면 총길이가 더 줄 수 있어 널어 말리시는 편이 좋습니다.</dd></div>
+<div><dt>코트는 어떻게 두나요?</dt><dd>입은 날은 솔로 털어 어깨가 넓은 옷걸이에 걸어 주세요. 세탁소에는 철이 끝날 때 한 번이면 됩니다.</dd></div>
+<div><dt>화면과 색이 다르면요?</dt><dd>화면마다 색이 조금씩 다릅니다. 천 조각을 먼저 받아 창가에서 보고 고르세요.</dd></div></dl></section>
+
+<!-- 교환과 환불: 실제로 하는 것과 같게 고치세요. -->
+<section class="back" id="back"><div class="w"><h2>바꾸거나<br>돌려보낼 때</h2><ol><li><b>크기가 맞지 않아요</b><p>받은 날부터 7일 안에 알려주세요. 같은 옷의 다른 크기로 바꾸는 배송비는 첫 번째에 한해 무늬없음이 냅니다.</p></li><li><b>마음이 바뀌었어요</b><p>받은 날부터 7일 안에 돌려보내실 수 있습니다. 배송비는 손님이 냅니다. 입어 보는 것은 괜찮지만, 밖에서 입었거나 빨래한 옷은 받지 못합니다.</p></li><li><b>주문과 다른 옷이 왔어요</b><p>받은 날부터 3개월, 그 사실을 안 날부터 30일 안에 알려주시면 배송비까지 무늬없음이 내고 돌려드립니다.</p></li></ol></div></section>
+
+<!-- 소식: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. details 한 덩어리가 글 하나입니다. -->
+<section class="news" id="news"><div class="w two"><h2>소식</h2><div>
+  <details><summary>1월 1일은 가게를 닫습니다<span>12월 20일</span></summary><p>12월 30일 정오까지 주문하신 옷은 올해 안에 보냅니다. 1월 2일부터 다시 엽니다.</p></details>
+  <details><summary>이끼색 코트를 다시 짓습니다<span>12월 11일</span></summary><p>다 팔린 2호와 3호를 1월 중순에 다시 냅니다. 문의에 남겨 주시면 나오는 날 전화드립니다.</p></details>
+</div></div></section>
+<!-- 문의: 보내는 일은 contact.php 가 합니다. -->
+<section class="ask" id="ask"><div class="w">
+  <div><h2>입어 보러<br>오셔도 됩니다</h2><p>가게에는 다섯 가지 크기가 모두 걸려 있습니다. 오실 날을 적어 주시면 고르신 색을 꺼내 두겠습니다.</p></div>
+  <div>
+    <form id="form" method="post" action="contact.php">
+      <label class="wide">이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>전화번호<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" required></label>
+      <label>메일 주소 (메일로 답을 받을 때만)<input type="email" name="email" maxlength="100" autocomplete="email" inputmode="email"></label>
+      <label class="wide">무엇을 도와드릴까요?<select name="kind" id="kind"><option>옷 주문</option><option>가게에서 입어 보기</option><option>천 조각 받아 보기</option><option>크기 상담</option><option>고치기</option><option>단체 주문</option></select></label>
+      <label class="wide">문의 내용<textarea name="message" placeholder="예: 코트를 입어 보고 싶어요. 토요일 오후 2시쯤 갈게요." maxlength="3000" required></textarea></label>
+      <div class="trap" aria-hidden="true"><label>비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="token">
+      <!-- 받는 항목, 이유, 보관 기간은 동의를 받을 때 꼭 알려야 하는 내용입니다. 기간은 실제에 맞게 고치세요. -->
+      <label class="agree wide"><input type="checkbox" name="agree" value="1" required><span>상담과 주문을 위해 이름, 전화번호, 메일 주소(적은 경우), 문의 내용을 받고 답변 뒤 3개월 안에 지우는 데 동의합니다.</span></label>
+      <p class="say bad wide" id="say" role="alert" hidden></p>
+      <button class="b wide" type="submit">문의 보내기</button>
+    </form>
+    <div class="done" id="done" tabindex="-1" hidden><h3>문의를 받았습니다.<br>문의 번호는 <span id="number"></span>번입니다.</h3><p>하루 안에 전화드려 크기와 색을 확인하겠습니다.</p><button class="b" id="again" type="button">다른 문의 쓰기</button></div>
+  </div>
+</div></section>
+<footer><div class="w">무늬없음. 예시시 실타래길 22, 1층. 수요일부터 월요일, 오전 11시부터 저녁 8시. 홈페이지 예시를 위한 가상의 브랜드이며 옷, 치수, 가격은 예시입니다.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
